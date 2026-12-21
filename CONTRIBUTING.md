@@ -22,8 +22,8 @@ git commit -s -S -m "feat: add new feature"
 
 ### Prerequisites
 
-- Go 1.26.0+
-- [Task](https://taskfile.dev/) (go-task)
+- Go 1.27.5+ (matches the `go` directive in `go.mod`)
+- [scafctl](https://github.com/oakwood-commons/scafctl)
 - golangci-lint
 
 ### Setup
@@ -32,18 +32,26 @@ git commit -s -S -m "feat: add new feature"
 git clone https://github.com/oakwood-commons/scafctl-plugin-identity.git
 cd scafctl-plugin-identity
 go mod download
-task build
-task test
+scafctl run action build
+scafctl run action test
 ~~~
 
 ## Development Workflow
 
 1. Create a branch from `main`
 2. Make your changes
-3. Ensure tests pass: `task test`
-4. Ensure lint passes: `task lint`
-5. Commit with conventional commit messages
-6. Open a Pull Request
+3. Ensure formatting passes: `scafctl run action format-check`
+4. Ensure tests pass: `scafctl run action test`
+5. Ensure lint passes: `scafctl run action lint`
+6. Validate solutions: `scafctl validate -f actions.yaml` and `scafctl validate -f examples/solution.yaml`
+7. Commit with conventional commit messages (`git commit -s -S`)
+8. Open a Pull Request (required CI checks: `CI / DCO`, `CI / Lint`, `CI / Test`, `CI / Validate`)
+
+Or run the full local CI pipeline in one command:
+
+~~~bash
+scafctl run action ci
+~~~
 
 ## Conventional Commits
 
@@ -60,6 +68,6 @@ chore: update dependencies
 ## Testing
 
 - Write table-driven tests
-- Use testify/assert for assertions
+- Use testify/assert and testify/require for assertions
 - Include benchmarks for new features
 - Target 70%+ coverage on new code
